@@ -14,6 +14,6 @@ exports.blogShare=onRequest({region:'us-central1',cors:true},async(req,res)=>{
   const life=(e.category||[]).some(c=>c.term==='Life Updates');
   const dest=`https://jorgeranilla.com/blog/${life?'life-updates':'latest-posts'}-individual?id=${id}`;
   res.set('Cache-Control','public,max-age=3600');
-  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} | Jorge Ranilla</title><meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${dest}"><script>location.replace("${dest}")</script></head><body><a href="${dest}">${title}</a></body></html>`);
+  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} | Jorge Ranilla</title><meta property="og:url" content="https://us-central1-jorgeranilla-site.cloudfunctions.net/blogShare?id=${id}"><meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${dest}"><script>location.replace("${dest}")</script></head><body><a href="${dest}">${title}</a></body></html>`);
  }catch(err){res.redirect('https://jorgeranilla.com/blog/latest-posts');}
 });
