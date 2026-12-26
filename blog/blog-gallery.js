@@ -3,6 +3,7 @@
    into embedded players. Style lives here only; posts need no editing. */
 (function () {
   var css = [
+    '.post-content p:empty,.post-content br{display:none}',
     '.post-content,.post-content p,.post-content span,.post-content div{font-family:inherit!important;font-size:inherit!important;line-height:inherit!important;color:inherit!important}',
     '.post-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:1rem 0}',
     '.post-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;margin:0!important}',
