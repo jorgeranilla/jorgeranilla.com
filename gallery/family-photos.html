@@ -119,88 +119,32 @@
 
   <main class="page-content">
     <div class="gallery-container">
-
       <div class="gallery-intro">
         <h2 class="page-title page-title--sm">Family Photos</h2>
-        <p>
-          Capturing the joy of being together. These moments with the people I love most
-          remind me what truly matters in life. Click any photo to view it full size.
+      </div>
+      <section style="text-align:center;padding:2.5rem 1.5rem;border:1px solid #eee;border-radius:16px;margin-top:1rem">
+        <div style="font-size:2.2rem" aria-hidden="true">📖</div>
+        <h3 style="margin:.6rem 0">Our stories now live on the blog</h3>
+        <p style="max-width:560px;margin:0 auto 1rem;line-height:1.7;color:#666">
+          To better protect the privacy and safety of my family and loved ones, I have retired
+          this photo gallery and removed its photos. From now on, photos appear only inside
+          the stories on my blog, to provide context for each memory — never to identify anyone.
         </p>
-        <div class="gallery-summary" aria-label="Family gallery totals">
-          <span class="photo-count" id="photo-count" style="display:none;"></span>
-          <a class="gallery-summary-link" id="video-gallery-link" href="family-videos">
-            <span id="gallery-video-count">Videos</span>
-          </a>
+        <p style="max-width:560px;margin:0 auto 1.5rem;line-height:1.7;color:#666">
+          For more everyday moments, you are welcome to send me a friend request on Facebook
+          or follow me on Instagram. I would love to stay connected there.
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+          <a href="../blog/latest-posts" style="background:#111;color:#fff;padding:.65rem 1.4rem;border-radius:24px;text-decoration:none">Read the blog</a>
+          <a href="https://www.facebook.com/jorgelranilla" target="_blank" rel="noopener noreferrer" style="border:1px solid #ddd;padding:.65rem 1.4rem;border-radius:24px;text-decoration:none;color:inherit">Add me on Facebook</a>
+          <a href="https://www.instagram.com/jorgeranilla" target="_blank" rel="noopener noreferrer" style="border:1px solid #ddd;padding:.65rem 1.4rem;border-radius:24px;text-decoration:none;color:inherit">Follow me on Instagram</a>
         </div>
-      </div>
-
-      <details class="gallery-privacy-note">
-        <summary>
-          <span class="gallery-privacy-title">
-            <svg class="gallery-privacy-bell" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path fill="currentColor" d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6 6 0 0 0 6 10v5l-2 3v1h16v-1l-2-3v-5a6 6 0 0 0-4.5-5.8v-.7A1.5 1.5 0 0 0 12 2Zm-2 18a2 2 0 0 0 4 0Z"/>
-              <path d="M5 3.5a9.5 9.5 0 0 0-3 7m17-7a9.5 9.5 0 0 1 3 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-            </svg>
-            <span>A note about photo privacy</span>
-          </span>
-          <span class="gallery-privacy-toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="gallery-privacy-content">
-          <p>To better protect the privacy and safety of my family and loved ones, I’m changing how I share personal photos. I won’t be adding new personal or family photo updates to this gallery. Most existing photos will gradually be removed; some will remain to illustrate and provide context for stories shared on the blog.</p>
-          <p>For more everyday moments, you’re welcome to send me a friend or follow request on <a href="https://www.facebook.com/jorgelranilla" target="_blank" rel="noopener noreferrer">Facebook</a> or <a href="https://www.instagram.com/jorgeranilla" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
-        </div>
-      </details>
-
-      <!-- Loading State -->
-      <div class="gallery-loading" id="gallery-loading">
-        <div class="spinner"></div>
-        <p>Loading family memories...</p>
-      </div>
-
-      <!-- Error State -->
-      <div class="gallery-error" id="gallery-error" style="display:none;">
-        <p>Couldn't load photos right now. Please try refreshing the page.</p>
-      </div>
-
-      <!-- Gallery Grid -->
-      <div class="gallery-grid" id="gallery"></div>
-
-      <!-- Pagination -->
-      <div class="gallery-pagination" id="gallery-pagination">
-        <button class="page-btn" id="page-prev" onclick="changePage(-1)" aria-label="Previous page" title="Previous page">&lsaquo;</button>
-        <span class="page-indicator" id="page-indicator">1 / 1</span>
-        <button class="page-btn" id="page-next" onclick="changePage(1)" aria-label="Next page" title="Next page">&rsaquo;</button>
-      </div>
-
+      </section>
     </div>
   </main>
 
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
-    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">&#10094;</button>
-    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">&#10095;</button>
-    <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
-    <div class="lightbox-content">
-      <img src="" alt="Family photo" id="lightboxImg">
-      <iframe id="lightboxVideo" allowfullscreen allow="autoplay"></iframe>
-    </div>
-  </div>
-
   <script src="../script.js?v=12"></script>
   <script src="../search-dynamic.js"></script>
-  <script src="family/smart-family-gallery.js?v=19"></script>
-  <script>
-    JRFamilyGallery.start({
-      mode: 'all',
-      masterFolderId: '10ee3xB70t7S0cxqgEFoRQ9eMy4BIVjpJ',
-      pageSize: 25,
-      emptyText: 'No photos yet - check back soon!',
-      errorText: 'Couldn\'t load photos right now. Please try refreshing the page.',
-      photoAlt: 'Family photo',
-      videoAlt: 'Family video'
-    });
-  </script>
 </body>
 
 </html>
