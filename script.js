@@ -663,7 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
       'Gallery': null,
       'Photos & Videos': null,
       'Professional': null,
-      'Blog': null,
+      'Blog': `${homePrefix}blog/latest-posts`,
       'Mexico': null,
       'Peru': null,
       'Japan': null
