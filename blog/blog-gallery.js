@@ -55,7 +55,7 @@
     imgs.forEach(function (img) {
       var node = img.closest('a') || img;
       var block = node.parentElement && node.parentElement !== root &&
-        node.parentElement.children.length === 1 ? node.parentElement : node;
+        node.parentElement.children.length === 1 && !node.parentElement.querySelector('img') ? node.parentElement : (node.parentElement.classList && node.parentElement.classList.contains('separator') ? node.parentElement : node);
       var sib=current?current.last.nextElementSibling:null; while(sib&&(sib.tagName==='BR'||(sib.tagName==='P'&&!sib.textContent.trim()&&!sib.querySelector('img')))) sib=sib.nextElementSibling; if (current && sib === block) {
         current.items.push(img); current.blocks.push(block); current.last = block;
       } else {
