@@ -18,4 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm install -g firebase-tools
+      - run: chmod +x functions/node_modules/.bin/* || true
       - run: firebase deploy --only functions:blogShare --project jorgeranilla-site --debug
