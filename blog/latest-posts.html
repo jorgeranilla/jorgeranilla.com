@@ -520,7 +520,7 @@
       card.innerHTML = `
         <div class="post-content">
           <div class="post-date">${escapeHtml(date)}</div>
-          <h3 class="post-title">${escapeHtml(title)}</h3>
+          <h3 class="post-title"><a href="${escapeHtml(readMoreUrl)}" style="color:inherit;text-decoration:none">${escapeHtml(title)}</a></h3>
           ${themesHTML}
           <p class="post-excerpt">${escapeHtml(excerpt)}</p>
           <div class="post-footer">
