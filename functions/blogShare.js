@@ -13,7 +13,7 @@ exports.blogShare=onRequest({region:'us-central1',cors:true},async(req,res)=>{
   const img=m?m[1].replace(/\/s\d+(-c)?\//,'/s1200/'):'https://jorgeranilla.com/images/og-banner.png';
   const life=(e.category||[]).some(c=>c.term==='Life Updates');
   const dest=`https://jorgeranilla.com/blog/${life?'life-updates':'latest-posts'}-individual?id=${id}`;
-  res.set('Cache-Control','public,max-age=3600');
-  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} | Jorge Ranilla</title><meta property="og:url" content="https://share.jorgeranilla.com/blogShare?id=${id}"><meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${dest}"><script>location.replace("${dest}")</script></head><body><a href="${dest}">${title}</a></body></html>`);
+  res.set('Cache-Control','public,max-age=3600'); const bot=/facebookexternalhit|Facebot|Twitterbot|WhatsApp|LinkedInBot/i.test(req.get('user-agent')||''); const redir=bot?'':`${redir}`;
+  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} | Jorge Ranilla</title><meta property="og:url" content="https://share.jorgeranilla.com/blogShare?id=${id}"><meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image">${redir}</head><body><a href="${dest}">${title}</a></body></html>`);
  }catch(err){res.redirect('https://jorgeranilla.com/blog/latest-posts');}
 });
