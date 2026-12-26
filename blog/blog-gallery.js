@@ -50,31 +50,15 @@
       var full=(img.closest('a')&&img.closest('a').href)||img.src; return { src: full, alt: img.alt || '' };
     });
 
-    // Group consecutive images (allowing wrappers / empty separators between)
-    var groups = [], current = null;
-    imgs.forEach(function (img) {
-      var node = img.closest('a') || img;
-      var block = node.parentElement && node.parentElement !== root &&
-        node.parentElement.children.length === 1 && !node.parentElement.querySelector('img') ? node.parentElement : (node.parentElement.classList && node.parentElement.classList.contains('separator') ? node.parentElement : node);
-      var sib=current?current.last.nextElementSibling:null; while(sib&&(sib.tagName==='BR'||(sib.tagName==='P'&&!sib.textContent.trim()&&!sib.querySelector('img')))) sib=sib.nextElementSibling; if (current && sib === block) {
-        current.items.push(img); current.blocks.push(block); current.last = block;
-      } else {
-        current = { items: [img], blocks: [block], last: block };
-        groups.push(current);
-      }
+    // All photos in the post form one gallery, wherever Blogger nested them
+    var grid = document.createElement('div');
+    grid.className = 'post-gallery' + (imgs.length === 1 ? ' single' : '');
+    imgs[0].closest('.separator') ? imgs[0].closest('.separator').parentNode.insertBefore(grid, imgs[0].closest('.separator')) : root.appendChild(grid);
+    imgs.forEach(function (img, idx) {
+      img.addEventListener('click', function () { open(idx); });
+      grid.appendChild(img);
     });
-
-    groups.forEach(function (g) {
-      var grid = document.createElement('div');
-      grid.className = 'post-gallery' + (g.items.length === 1 ? ' single' : '');
-      g.blocks[0].parentNode.insertBefore(grid, g.blocks[0]);
-      g.items.forEach(function (img) {
-        var idx = imgs.indexOf(img);
-        img.addEventListener('click', function () { open(idx); });
-        grid.appendChild(img);
-      });
-      g.blocks.forEach(function (b) { if (b.parentNode && !b.contains(grid)) b.remove(); });
-    });
+    root.querySelectorAll('.separator').forEach(function (d) { if (!d.querySelector('img')) d.remove(); });
 
     // Lightbox scoped to this post's photos
     var lb = document.createElement('div');
