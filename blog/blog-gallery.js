@@ -45,7 +45,7 @@
     var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
     if (!imgs.length) return;
     var photos = imgs.map(function (img) {
-      return { src: img.currentSrc || img.src, alt: img.alt || '' };
+      var full=(img.closest('a')&&img.closest('a').href)||img.src; return { src: full, alt: img.alt || '' };
     });
 
     // Group consecutive images (allowing wrappers / empty separators between)
@@ -54,7 +54,7 @@
       var node = img.closest('a') || img;
       var block = node.parentElement && node.parentElement !== root &&
         node.parentElement.children.length === 1 ? node.parentElement : node;
-      if (current && current.last.nextElementSibling === block) {
+      var sib=current?current.last.nextElementSibling:null; while(sib&&(sib.tagName==='BR'||(sib.tagName==='P'&&!sib.textContent.trim()&&!sib.querySelector('img')))) sib=sib.nextElementSibling; if (current && sib === block) {
         current.items.push(img); current.blocks.push(block); current.last = block;
       } else {
         current = { items: [img], blocks: [block], last: block };
