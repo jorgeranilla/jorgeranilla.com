@@ -1,0 +1,21 @@
+name: Deploy blogShare function
+on:
+  push:
+    paths: ['functions/blogShare.js','functions/index.js','.github/workflows/deploy-blogshare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/125483521813/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@jorgeranilla-site.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: npm install -g firebase-tools
+      - run: firebase deploy --only functions:blogShare --project jorgeranilla-site
