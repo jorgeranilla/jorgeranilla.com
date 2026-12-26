@@ -10,3 +10,6 @@ exports.claimFamilyProfileByEmail = familyProfileClaims.claimFamilyProfileByEmai
 
 const familyVideos = require('./familyVideos');
 exports.syncFamilyVideosFromYouTube = familyVideos.syncFamilyVideosFromYouTube;
+
+const blogShare = require('./blogShare');
+exports.blogShare = blogShare.blogShare;
