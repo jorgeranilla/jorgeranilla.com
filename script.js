@@ -740,6 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
      - Adds a tagged-photo album link to existing pages.
   =========================== */
   (function injectFamilyBioAlbumLink() {
+    return; // Photo albums retired Dec 25, 2026 for family privacy.
     if (document.body.getAttribute('data-section') !== 'Family') return;
 
     const path = window.location.pathname.split('/').pop() || '';
@@ -886,7 +887,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="bio-claim-note">All submitted changes remain pending until an admin reviews and approves them.</p>
         <div class="bio-claim-actions">
           <a class="bio-claim-primary" href="${profileHref}">Sign in to manage</a>
-          <a class="bio-claim-secondary" href="${albumHref}">View photo album</a>
         </div>
       </div>`;
     document.body.appendChild(modal);
