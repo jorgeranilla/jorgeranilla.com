@@ -182,6 +182,15 @@ function tokenizeQuery(query) {
         .filter(term => term.length >= 2);
 }
 
+// Only individual People profiles are searchable, by name prefixes only.
+function matchesPeopleName(page, terms) {
+    const path = (page.url || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (path === 'people' || /^people\/index(?:\.html)?$/.test(path)) return false;
+    if (!path.startsWith('people/')) return true;
+    const names = tokenizeQuery(page.title);
+    return terms.every(term => names.some(name => name.startsWith(term)));
+}
+
 function countOccurrences(text, term) {
     if (!term) return 0;
     let count = 0;
@@ -296,6 +305,7 @@ async function performSearch(query) {
 
     const results = (await Promise.all(
         searchPages.map(async page => {
+            if (!matchesPeopleName(page, terms)) return null;
             const content = await fetchPageContent(page);
             const relevance = scorePage(page, content, query, terms);
             if (relevance === 0) return null;
