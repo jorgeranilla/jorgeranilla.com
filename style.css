@@ -184,8 +184,8 @@ body {
 /* clean hover behavior (desktop only) */
 @media (min-width: 901px) {
 
-    .dropdown-item:hover>.dropdown-menu,
-    .dropdown-item:focus-within>.dropdown-menu {
+    .dropdown-item.active>.dropdown-menu,
+    .dropdown-item:hover>span.dropdown-toggle + .dropdown-menu {
         display: block;
     }
 }
@@ -445,7 +445,16 @@ body {
     z-index: 10;
 }
 
+.site-header :focus-visible,
+.hero-carousel :focus-visible {
+    outline: 3px solid #075ea7;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+}
+
 .dot {
+    padding: 0;
+    border: 0;
     cursor: pointer;
     height: 12px;
     width: 12px;
@@ -641,9 +650,16 @@ body {
 
 
 
-/* Dropdown parent labels (not clickable) */
+/* Native navigation buttons retain the original label layout. */
+:where(button).dropdown-toggle {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    text-align: left;
+}
 .dropdown-toggle {
-    cursor: default;
+    cursor: pointer;
     font-size: 14px;
     color: #222;
     user-select: none;
@@ -1431,6 +1447,9 @@ body {
         animation: fadeIn 0.3s ease;
     }
 
+    button.dropdown-toggle {
+        width: 100%;
+    }
     .dropdown-toggle {
         font-weight: 700;
         display: block;

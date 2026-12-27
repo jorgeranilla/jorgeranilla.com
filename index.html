@@ -8,7 +8,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Roboto:wght@300;400;500&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=13">
     <link rel="icon" type="image/png" href="images/jr-logo.png">
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website">
@@ -116,11 +116,13 @@
             // Dots - auto-generated, one per slide, always in sync
             var dotsDiv = document.createElement('div');
             dotsDiv.className = 'carousel-dots';
-            CAROUSEL_SLIDES.forEach(function(_, i) {
-                var span = document.createElement('span');
-                span.className = 'dot' + (i === 0 ? ' active' : '');
-                span.setAttribute('onclick', 'currentSlide(' + (i + 1) + ')');
-                dotsDiv.appendChild(span);
+            CAROUSEL_SLIDES.forEach(function(slide, i) {
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', 'Show slide ' + (i + 1) + ': ' + slide.title);
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.setAttribute('onclick', 'currentSlide(' + (i + 1) + ')');
+                dotsDiv.appendChild(dot);
             });
             section.appendChild(dotsDiv);
         })();
@@ -1461,7 +1463,7 @@
     </style>
 
 
-    <script src="script.js?v=10"></script>
+    <script src="script.js?v=13"></script>
     <script src="search-dynamic.js"></script>
     <script>
         // Google Calendar API Integration

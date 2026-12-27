@@ -176,25 +176,6 @@ document.addEventListener("DOMContentLoaded", () => {
       </a>
     </div>`;
 
-    // Mobile Menu Toggle Function
-    window.toggleMobileMenu = function () {
-      const nav = document.getElementById('mainNav');
-      const isOpening = !nav.classList.contains('mobile-open');
-      nav.classList.toggle('mobile-open');
-
-      // Expand all dropdowns when opening, collapse when closing
-      if (window.innerWidth <= 900) {
-        const dropdownItems = document.querySelectorAll('.dropdown-item');
-        dropdownItems.forEach(item => {
-          if (isOpening) {
-            item.classList.add('active');
-          } else {
-            item.classList.remove('active');
-          }
-        });
-      }
-    };
-
     // Header HTML with dynamic paths
     const headerHTML = `
     <header class="site-header">
@@ -207,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </a>
 
         <!-- Mobile Menu Toggle -->
-        <button class="menu-toggle" aria-label="Toggle navigation" onclick="toggleMobileMenu()">
+        <button type="button" class="menu-toggle" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation" onclick="toggleMobileMenu()">
             <svg viewBox="0 0 44 24" width="44" height="24" style="display: block; margin: 0 auto;">
                 <!-- Hamburger Lines on the Left (shortened to make room for loop) -->
                 <path fill="currentColor" d="M2 5h16v-2H2v2zm0 7h16v-2H2v2zm0 7h11v-2H2v2z"/>
@@ -223,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <li><a href="${homeHref}">Home</a></li>
 
             <li class="dropdown-item">
-              <span class="dropdown-toggle">${navLabels.family} ▾</span>
+              <button type="button" class="dropdown-toggle">${navLabels.family} ▾</button>
               <ul class="dropdown-menu">
                 <li><a href="${familyLinks.myStory}">${navLabels.myStory}</a></li>
 
@@ -234,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </li>
 
             <li class="dropdown-item">
-              <span class="dropdown-toggle">Gallery ▾</span>
+              <button type="button" class="dropdown-toggle">Gallery ▾</button>
               <ul class="dropdown-menu">
                 <li><a href="${galleryLinks.familyPhotos}">Photos &amp; Videos</a></li>
                 <li><a href="${galleryLinks.portraits}">Portraits</a></li>
@@ -242,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </li>
 
             <li class="dropdown-item">
-              <span class="dropdown-toggle">Blog ▾</span>
+              <button type="button" class="dropdown-toggle">Blog ▾</button>
               <ul class="dropdown-menu">
                 <li><a href="${blogLinks.latestPosts}">Latest Posts</a></li>
                 <li><a href="${blogLinks.familyUpdates}">Life Updates</a></li>
@@ -252,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <li><a href="${shopHref}">Shop</a></li>
 
             <li class="dropdown-item">
-              <span class="dropdown-toggle">Professional ▾</span>
+              <button type="button" class="dropdown-toggle">Professional ▾</button>
               <ul class="dropdown-menu">
                 <li><a href="${professionalLinks.atAGlance}">At a Glance</a></li>
                 <li><a href="${professionalLinks.development}">Family Archive</a></li>
@@ -292,17 +273,73 @@ document.addEventListener("DOMContentLoaded", () => {
       headerPlaceholder.outerHTML = headerHTML;
 
 
-      // Mobile Dropdown Accordion Logic
-      const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
-      dropdownToggles.forEach(toggle => {
-        toggle.addEventListener('click', function (e) {
-          if (window.innerWidth <= 900) {
-            // Toggle the submenu
-            const parent = this.closest('.dropdown-item');
-            parent.classList.toggle('active');
+      const nav = document.getElementById('mainNav');
+      const menu = nav.closest('header').querySelector('.menu-toggle');
+      const mobile = window.matchMedia('(max-width: 900px)');
+      const items = [...nav.querySelectorAll('.dropdown-item')];
+
+      function expand(item, open) {
+        item.classList.toggle('active', open);
+        item.querySelector('.dropdown-toggle').setAttribute('aria-expanded', String(open));
+      }
+      function setMenu(open) {
+        nav.classList.toggle('mobile-open', open);
+        menu.setAttribute('aria-expanded', String(open));
+        items.forEach(item => expand(item, open));
+        if (open) nav.scrollTop = 0;
+      }
+      window.toggleMobileMenu = () => setMenu(!nav.classList.contains('mobile-open'));
+
+      items.forEach((item, index) => {
+        const toggle = item.querySelector('.dropdown-toggle');
+        const list = item.querySelector('.dropdown-menu');
+        list.id = 'nav-submenu-' + index;
+        toggle.setAttribute('aria-controls', list.id);
+        expand(item, false);
+        function show() {
+          if (!mobile.matches) items.forEach(other => expand(other, other === item));
+        }
+        item.addEventListener('pointerenter', event => {
+          if (event.pointerType === 'mouse' && !nav.querySelector('.dropdown-menu :focus')) show();
+        });
+        item.addEventListener('pointerleave', () => {
+          if (!mobile.matches && !item.contains(document.activeElement)) expand(item, false);
+        });
+        toggle.addEventListener('click', event => {
+          if (mobile.matches) expand(item, !item.classList.contains('active'));
+          else if ((event.detail === 0 || event.pointerType === 'touch') && item.classList.contains('active')) expand(item, false);
+          else show();
+        });
+        item.addEventListener('focusout', event => {
+          if (!mobile.matches && !item.contains(event.relatedTarget)) expand(item, false);
+        });
+        item.addEventListener('keydown', event => {
+          if (mobile.matches) return;
+          if (event.key === 'Escape') {
+            expand(item, false);
+            toggle.focus();
+          } else if (event.target === toggle && event.key === 'ArrowDown') {
+            event.preventDefault();
+            show();
+            list.querySelector('a').focus();
           }
         });
       });
+      const header = nav.closest('header');
+      header.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && nav.classList.contains('mobile-open')) {
+          setMenu(false);
+          menu.focus();
+        }
+      });
+      header.addEventListener('focusout', event => {
+        if (nav.classList.contains('mobile-open') && event.relatedTarget &&
+            !nav.contains(event.relatedTarget) && event.relatedTarget !== menu) setMenu(false);
+      });
+      document.addEventListener('click', event => {
+        if (!nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
+      });
+      mobile.addEventListener('change', () => setMenu(false));
     }
 
     // Inject search modal
@@ -971,10 +1008,11 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ===========================
      Hero Carousel Logic with Swipe Support
   =========================== */
-  const slides = document.querySelectorAll(".slide");
-  const dots = document.querySelectorAll(".dot");
-
-  if (slides.length && dots.length) {
+  const carousel = document.querySelector(".hero-carousel");
+  if (carousel) {
+    const slides = carousel.querySelectorAll(".slide");
+    const dots = carousel.querySelectorAll(".dot");
+    if (!slides.length || slides.length !== dots.length) return;
     let slideIndex = 1;
     let touchStartX = 0;
     let touchEndX = 0;
@@ -996,17 +1034,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (n > slides.length) slideIndex = 1;
       if (n < 1) slideIndex = slides.length;
 
-      slides.forEach(s => s.classList.remove("active"));
-      dots.forEach(d => d.classList.remove("active"));
-
-      const s = slides[slideIndex - 1];
-      const d = dots[slideIndex - 1];
-      if (s) s.classList.add("active");
-      if (d) d.classList.add("active");
+      const focusedSlide = document.activeElement.closest('.slide');
+      const current = slideIndex - 1;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+        slide.inert = i !== current;
+        dots[i].classList.toggle('active', i === current);
+        dots[i].setAttribute('aria-current', String(i === current));
+      });
+      if (focusedSlide && focusedSlide !== slides[current]) {
+        slides[current].querySelector('a')?.focus({ preventScroll: true });
+      }
     }
 
     // Touch event handlers for mobile swipe
-    const carousel = document.querySelector(".hero-carousel");
 
     if (carousel) {
       // Touch events
@@ -1082,13 +1123,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        changeSlide(-1);
-      } else if (e.key === 'ArrowRight') {
-        changeSlide(1);
-      }
+    carousel.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+          e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      changeSlide(e.key === 'ArrowLeft' ? -1 : 1);
+      if (e.target.closest('.dot')) dots[slideIndex - 1].focus({ preventScroll: true });
     });
 
     showSlides(slideIndex);
