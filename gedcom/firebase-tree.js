@@ -12,12 +12,12 @@ const firebaseConfig = {
   appId: "1:125483521813:web:f48b02d491cb4c698ffb1c"
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const tree=doc(db,"GEDCOM","tree"), suggestions=collection(tree,"suggestions"),cacheKey="gedcom-tree-v1";
+const tree=doc(db,"GEDCOM","tree"), suggestions=collection(tree,"suggestions"),cacheKey="gedcom-tree-v2";
 async function signIn(){await auth.authStateReady();if(auth.currentUser?.emailVerified&&(await auth.currentUser.getIdTokenResult()).signInProvider==="google.com")return auth.currentUser;return (await signInWithPopup(auth,new GoogleAuthProvider())).user}
 async function ensureOwner(){const u=await signIn();if(!u.emailVerified||u.email!=="jorgeranilla@gmail.com")throw new Error("Access restricted");return u}
 export const ownerSignIn=ensureOwner;
 export const signOutOwner=()=>signOut(auth);
-export async function loadTree(){try{const cache=JSON.parse(sessionStorage.getItem(cacheKey));if(cache&&Date.now()-cache.ts<300000)return cache.data}catch{}const snapshot=await getDoc(tree);if(!snapshot.exists()||snapshot.data().published!==true)throw Error("Not published");const data=JSON.parse(snapshot.data().payload);try{sessionStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),data}))}catch{}return data}
+export async function loadTree(){try{const cache=JSON.parse(sessionStorage.getItem(cacheKey));if(cache&&Date.now()-cache.ts<300000)return cache.data}catch{}const snapshot=await getDoc(tree);if(!snapshot.exists()||snapshot.data().published!==true)throw Error("Not published");const docData=snapshot.data();const data=JSON.parse(docData.payload);data.publishedAt=docData.updatedAt?.toMillis?.()??null;try{sessionStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),data}))}catch{}return data}
 export async function submitSuggestion(body){
  const u=await signIn();if(!u.emailVerified)throw Error("Verified email required");
  const ref=doc(suggestions),rate=doc(tree,"rates",u.uid);
