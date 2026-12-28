@@ -89,7 +89,7 @@ function renderFamilyGroups(id,fam){
   const row=el("section",null,"family-union"),left=el("div",null,"union-partner"),right=el("div",null,"union-children"+(!children.length?" empty-union":""));
   left.append(el("span","Cónyuge o pareja","union-label"));
   if(partners.length)for(const p of partners)left.append(card(p));else left.append(el("div","Sin pareja registrada","muted union-spouse-empty"));
-  right.append(el("span",null,"union-label"));right.firstChild.textContent=tr(children.length===1?"Hijo":"Hijos")+" · "+children.length;
+  right.append(el("span",null,"union-label"));right.firstChild.textContent=tr(children.length===1?"Hijo":"Hijos");
   if(children.length){const cols=el("div",null,"union-child-row");for(const c of children){const block=el("div",null,"union-child");block.append(card(c));cols.append(block)}right.append(cols);}else right.append(el("div","Sin hijos registrados","muted"));
   row.append(left,right);canvas.append(row);
  }
@@ -98,7 +98,7 @@ function renderUnionSidebar(id,fam){
  if(!fam.length)return;const s=el("section",null,"section");s.append(el("h3","Grupos familiares"));
  const link=(person)=>{const b=el("button",data.people[person].name,"rel");b.onclick=()=>select(person);return b};
  for(const f of fam){const {partners,children}=unionParts(f,id),row=el("div",null,"union-sidebar");row.append(el("h4","Cónyuge o pareja"));if(partners.length)for(const p of partners)row.append(link(p));else row.append(el("div","Sin pareja registrada","muted"));
- const h=el("h4");h.textContent=tr(children.length===1?"Hijo":"Hijos")+" · "+children.length;row.append(h);if(children.length)for(const c of children)row.append(link(c));else row.append(el("div","Sin hijos registrados","muted"));s.append(row);}
+ const h=el("h4");h.textContent=tr(children.length===1?"Hijo":"Hijos");row.append(h);if(children.length)for(const c of children)row.append(link(c));else row.append(el("div","Sin hijos registrados","muted"));s.append(row);}
  $("detail").append(s);
 }
 function select(id){if(!data.people[id])return;let changed=Boolean(focus&&focus!==id);focus=id;renderBranchNav();const p=data.people[id];$('focus-title').textContent=p.name;renderAncestorTree(id,depth);$('stage').style.zoom=scale;$('reset').textContent=Math.round(scale*100)+'%';$('detail').replaceChildren();let title=el('h2',p.name,'person-title');$('detail').append(el('div','Persona seleccionada','eyebrow'),title);if(p.birth.date&&!p.deceased&&!p.showLifeEvents)$('detail').append(el('div',fmt(p.birth.date),'muted'));if(p.deceased||p.showLifeEvents){let s=el('section',null,'section');s.append(el('h3','Datos de vida'));for(let event of p.events){let box=el('div',null,'event');box.append(el('b',({Birth:'Nacimiento',Baptism:'Bautismo',Christening:'Bautismo',Death:'Defunción'}[event.label]||event.label)),el('span',[fmt(event.date),event.place].filter(Boolean).join(' · ')));s.append(box)}for(let f of unions(id)){if(f.marriage.date||f.marriage.place){let box=el('div',null,'event');box.append(el('b','Matrimonio'),el('span',[fmt(f.marriage.date),f.marriage.place].filter(Boolean).join(' · ')));s.append(box)}}$('detail').append(s)}
