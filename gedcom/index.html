@@ -69,7 +69,7 @@ function generationLevels(id,n){
 function generationTitle(index,count){
  if(index===0)return tr("Persona seleccionada");
  const key=index===1?(count===1?"Padre o madre":"Padres"):index===2?"Abuelos":index===3?"Bisabuelos":index===4?"Tatarabuelos":null;
- return (key?tr(key):tr("Antepasados · generación ")+index)+" · "+count;
+ return key?tr(key):tr("Antepasados · generación ")+index;
 }
 function renderAncestorTree(id,n){
  const header=el("div",null,"generation-labels"),levels=generationLevels(id,n);
@@ -77,7 +77,7 @@ function renderAncestorTree(id,n){
  $("stage").replaceChildren(header,branch(id,n));
 }
 function renderVisualSiblings(ids){
- const box=$("siblings-visual"),cards=$("siblings-cards");box.hidden=!ids.length;cards.replaceChildren();if(!ids.length)return;$("siblings-label").textContent=tr(ids.length===1?"Hermano o hermana":"Hermanos")+" · "+ids.length;for(const person of ids)cards.append(card(person));
+ const box=$("siblings-visual"),cards=$("siblings-cards");box.hidden=!ids.length;cards.replaceChildren();if(!ids.length)return;$("siblings-label").textContent=tr(ids.length===1?"Hermano o hermana":"Hermanos");for(const person of ids)cards.append(card(person));
 }
 function group(title,ids){if(!ids.length)return;let s=el('section',null,'section');s.append(el('h3',title));for(let id of unique(ids)){let b=el('button',data.people[id].name,'rel');b.onclick=()=>select(id);s.append(b)}$('detail').append(s)}
 function unionParts(f,id){return {partners:unique(f.parents.filter(i=>i!==id&&data.people[i])),children:unique(f.children.filter(i=>data.people[i]))}}
