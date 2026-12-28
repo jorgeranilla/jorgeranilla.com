@@ -125,6 +125,70 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // GEDCOM: only a deliberately filtered public snapshot; suggestions are private.
+    function gedcomOwner() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email == 'jorgeranilla@gmail.com'
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function gedcomContributor() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /GEDCOM/tree {
+      allow get: if resource.data.published == true || gedcomOwner();
+      allow list: if false;
+      allow create, update: if gedcomOwner() && request.resource.data.keys().hasOnly(['payload','published','updatedAt'])
+        && request.resource.data.payload is string && request.resource.data.payload.size() <= 400000
+        && request.resource.data.published is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+      match /suggestions/{sid} {
+        function ratePath() { return /databases/$(database)/documents/GEDCOM/tree/rates/$(request.auth.uid); }
+        allow create: if gedcomContributor()
+          && request.resource.data.keys().hasOnly(['person','kind','full_name','relationship','details','category','uid','status','createdAt'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.person is string && request.resource.data.person.size() <= 80
+          && request.resource.data.full_name is string && request.resource.data.full_name.size() <= 180
+          && request.resource.data.relationship is string && request.resource.data.relationship.size() <= 80
+          && request.resource.data.details is string && request.resource.data.details.size() <= 2000
+          && ((request.resource.data.kind == 'addition' && request.resource.data.full_name.size() > 0
+            && request.resource.data.relationship in ['Parent','Child','Sibling','Spouse / partner','Other']
+            && request.resource.data.category == '')
+          || (request.resource.data.kind == 'correction' && request.resource.data.details.size() > 0
+            && request.resource.data.category in ['name','birth_date','birth_place','baptism','marriage','death','relationship','other']))
+          && getAfter(ratePath()).data.lastId == sid;
+        allow get: if gedcomOwner();
+        allow list: if gedcomOwner() && request.query.limit <= 50;
+        allow update: if gedcomOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+          && request.resource.data.status in ['approved','declined','pending']
+          && request.resource.data.reviewedAt == request.time;
+        allow delete: if false;
+      }
+      match /rates/{uid} {
+        function newSuggestion() {
+          return request.resource.data.lastId is string
+            && !exists(/databases/$(database)/documents/GEDCOM/tree/suggestions/$(request.resource.data.lastId))
+            && existsAfter(/databases/$(database)/documents/GEDCOM/tree/suggestions/$(request.resource.data.lastId))
+            && getAfter(/databases/$(database)/documents/GEDCOM/tree/suggestions/$(request.resource.data.lastId)).data.uid == uid;
+        }
+        function rateValid() {
+          return gedcomContributor() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['start','count','lastId'])
+            && request.resource.data.start is timestamp && request.resource.data.count is int
+            && request.resource.data.count >= 1 && request.resource.data.count <= 15 && newSuggestion();
+        }
+        allow get: if gedcomContributor() && request.auth.uid == uid;
+        allow create: if rateValid() && request.resource.data.count == 1 && request.resource.data.start == request.time;
+        allow update: if rateValid() && ((request.time >= resource.data.start + duration.value(24,'h')
+          && request.resource.data.start == request.time && request.resource.data.count == 1)
+          || (request.time < resource.data.start + duration.value(24,'h') && request.resource.data.start == resource.data.start
+          && request.resource.data.count == resource.data.count + 1));
+        allow list, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
