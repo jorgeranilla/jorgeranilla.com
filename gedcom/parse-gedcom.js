@@ -17,11 +17,27 @@ export function parseText(text,now=new Date()){
  for(const line of text.replace(/^\uFEFF/,"").split(/\r?\n/)){const m=line.match(/^(\d+) (?:(@[^@]+@) )?([A-Z_]+)(?: (.*))?$/);if(!m)continue;const lev=+m[1],n={id:m[2],tag:m[3],value:m[4]||"",children:[]};while(stack.at(-1)[0]>=lev)stack.pop();stack.at(-1)[1].children.push(n);stack.push([lev,n])}
  for(const n of root.children){if(n.tag==="INDI"){
  const name=val(n,"NAME").replaceAll("/"," ").replace(/\s+/g," ").trim()||"Unknown name",birth=event(n,"BIRT"),y=year(birth.date),deceased=all(n,"DEAT").some(d=>d.value==="Y"||val(d,"DATE")||val(d,"PLAC"))||all(n,"DEAT").some(d=>d.value===""&&d.children.length===0),adult=y>0&&y<=now.getFullYear()-19;
- const person={id:n.id,name,deceased,birth:deceased?birth:{date:adult?birth.date:"",place:""},events:[]};if(deceased)for(const [tag,label] of [["BIRT","Birth"],["BAPM","Baptism"],["CHR","Christening"],["DEAT","Death"]]){const e=event(n,tag);if(e.date||e.place)person.events.push({label,...e})}people[n.id]=person;
+ const person={id:n.id,name,deceased,birth,events:[]};
+ for(const [tag,label] of [["BIRT","Birth"],["BAPM","Baptism"],["CHR","Christening"],["DEAT","Death"]]){const e=event(n,tag);if(e.date||e.place)person.events.push({label,...e})}people[n.id]=person;
  }else if(n.tag==="FAM"){families.push({id:n.id,parents:[val(n,"HUSB"),val(n,"WIFE")].filter(Boolean),children:all(n,"CHIL").map(c=>c.value),marriage:event(n,"MARR")})}}
- for(const f of families){f.parents=f.parents.filter(id=>people[id]);f.children=f.children.filter(id=>people[id]);if(f.parents.length!==2||!f.parents.every(id=>people[id].deceased))f.marriage={date:"",place:""}}
+ for(const f of families){f.parents=f.parents.filter(id=>people[id]);f.children=f.children.filter(id=>people[id]);}
  const ids=Object.keys(people);if(!ids.length||ids.length>5000)throw Error("Invalid tree size");
- const focus=ids.find(id=>people[id].name.toLowerCase().includes("jorge luis ranilla astocondor"))||ids[0];return {people,families,focus};
+ const focus=ids.find(id=>people[id].name.toLowerCase().includes("jorge luis ranilla astocondor"))||ids[0];
+ const family=families.find(f=>f.parents.includes(focus)&&f.parents.some(id=>id!==focus&&/afable/i.test(people[id]?.name||"")&&/sangalang/i.test(people[id]?.name||"")));
+ const shane=family?.parents.find(id=>id!==focus&&/afable/i.test(people[id]?.name||"")&&/sangalang/i.test(people[id]?.name||""));
+ const traverse=(seeds,direction)=>{const seen=new Set(seeds),queue=[...seeds];while(queue.length){const p=queue.shift();for(const f of families){const from=direction==="up"?f.children:f.parents,to=direction==="up"?f.parents:f.children;if(from.includes(p))for(const id of to)if(!seen.has(id)){seen.add(id);queue.push(id)}}}return seen};
+ const shaneBlood=shane?traverse([...traverse([shane],"up")],"down"):new Set();
+ const ranillaBlood=traverse([...traverse([focus],"up")],"down");
+ const allowed=new Set([...shaneBlood].filter(id=>!ranillaBlood.has(id)));
+ // Spouses of Shane's blood relatives, not a spouse's unrelated relatives; exclude both branches' shared descendants.
+ const bloodOnly=new Set(allowed);
+ for(const f of families)if(f.parents.some(id=>bloodOnly.has(id)))for(const id of f.parents)if(!ranillaBlood.has(id))allowed.add(id);
+ const cutoff=now.getFullYear()-19;
+ const historicAdult=id=>{let y=year(people[id]?.birth.date||"");if(y)return y<=cutoff;return families.some(f=>f.parents.includes(id)&&(year(f.marriage.date)>0&&year(f.marriage.date)<=cutoff||f.children.some(c=>year(people[c]?.birth.date||"")>0&&year(people[c].birth.date)<=cutoff)||f.parents.some(other=>other!==id&&people[other]?.deceased&&people[other].events.some(e=>e.label==="Death"&&year(e.date)>0&&year(e.date)<=cutoff))))};
+ const authorizedAdult=id=>allowed.has(id)&&historicAdult(id);
+ for(const p of Object.values(people)){const adult=year(p.birth.date)>0&&year(p.birth.date)<=cutoff;const complete=p.deceased||authorizedAdult(p.id);if(!complete){p.birth={date:adult?p.birth.date:"",place:""};p.events=[]}else if(!p.deceased)p.showLifeEvents=true;}
+ for(const f of families)if(f.parents.length!==2||!f.parents.every(id=>people[id].deceased||authorizedAdult(id))||(!f.parents.every(id=>people[id].deceased)&&!f.parents.every(id=>allowed.has(id))))f.marriage={date:"",place:""};
+ return {people,families,focus};
 }
 export async function parseFile(file){
  const raw=parseText(await unpack(file)),ids=[...Object.keys(raw.people),...raw.families.map(f=>f.id)],mapping={};
@@ -30,3 +46,4 @@ export async function parseFile(file){
  const families=raw.families.map(f=>({...f,id:mapping[f.id],parents:f.parents.map(id=>mapping[id]),children:f.children.map(id=>mapping[id])}));
  return {people,families,focus:mapping[raw.focus]};
 }
+
