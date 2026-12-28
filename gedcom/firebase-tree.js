@@ -1,7 +1,7 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, runTransaction, serverTimestamp, query, orderBy, limit} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import {parseFile} from "./parse-gedcom.js";
+import {parseFile} from "./parse-gedcom.js?v=3";
 export {parseFile};
 const firebaseConfig = {
   apiKey: "AIzaSyBc0zrXLzr9Qhq9iuhXLAXOzbkQ13mEaU4",
