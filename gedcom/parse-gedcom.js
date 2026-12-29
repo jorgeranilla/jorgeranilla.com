@@ -28,15 +28,19 @@ export function parseText(text,now=new Date()){
  const traverse=(seeds,direction)=>{const seen=new Set(seeds),queue=[...seeds];while(queue.length){const p=queue.shift();for(const f of families){const from=direction==="up"?f.children:f.parents,to=direction==="up"?f.parents:f.children;if(from.includes(p))for(const id of to)if(!seen.has(id)){seen.add(id);queue.push(id)}}}return seen};
  const shaneBlood=shane?traverse([...traverse([shane],"up")],"down"):new Set();
  const ranillaBlood=traverse([...traverse([focus],"up")],"down");
- const allowed=new Set([...shaneBlood].filter(id=>!ranillaBlood.has(id)));
- // Spouses of Shane's blood relatives, not a spouse's unrelated relatives; exclude both branches' shared descendants.
- const bloodOnly=new Set(allowed);
- for(const f of families)if(f.parents.some(id=>bloodOnly.has(id)))for(const id of f.parents)if(!ranillaBlood.has(id))allowed.add(id);
+ // Both family branches use the same adult-only life-event policy. Include direct partners, not their unrelated branches.
+ const allowed=new Set([...shaneBlood,...ranillaBlood]);const bloodOnly=new Set(allowed);
+ for(const f of families)if(f.parents.some(id=>bloodOnly.has(id)))for(const id of f.parents)allowed.add(id);
  const cutoff=now.getFullYear()-19;
  const historicAdult=id=>{let y=year(people[id]?.birth.date||"");if(y)return y<=cutoff;return families.some(f=>f.parents.includes(id)&&(year(f.marriage.date)>0&&year(f.marriage.date)<=cutoff||f.children.some(c=>year(people[c]?.birth.date||"")>0&&year(people[c].birth.date)<=cutoff)||f.parents.some(other=>other!==id&&people[other]?.deceased&&people[other].events.some(e=>e.label==="Death"&&year(e.date)>0&&year(e.date)<=cutoff))))};
+ const protectedYoungIds=new Set(family?.children.filter(id=>/\balyssa\b/i.test(people[id]?.name||""))||[]);
+ const protectedYoung=p=>protectedYoungIds.has(p.id)||year(p.birth.date)>cutoff;
  const authorizedAdult=id=>allowed.has(id)&&historicAdult(id);
- for(const p of Object.values(people)){const adult=year(p.birth.date)>0&&year(p.birth.date)<=cutoff;const complete=p.deceased||authorizedAdult(p.id);if(!complete){p.birth={date:adult?p.birth.date:"",place:""};p.events=[]}else if(!p.deceased)p.showLifeEvents=true;}
- for(const f of families)if(f.parents.length!==2||!f.parents.every(id=>people[id].deceased||authorizedAdult(id))||(!f.parents.every(id=>people[id].deceased)&&!f.parents.every(id=>allowed.has(id))))f.marriage={date:"",place:""};
+ const publicAdult=p=>!protectedYoung(p)&&(p.deceased||authorizedAdult(p.id));
+ // Capture before stripping any dates, so family-event privacy remains consistent.
+ const publicAdults=new Set(Object.values(people).filter(publicAdult).map(p=>p.id));
+ for(const p of Object.values(people)){const adult=year(p.birth.date)>0&&year(p.birth.date)<=cutoff;const complete=publicAdults.has(p.id);if(!complete){p.birth={date:adult&&!protectedYoung(p)?p.birth.date:"",place:""};p.events=[]}else if(!p.deceased)p.showLifeEvents=true;}
+ for(const f of families)if(f.parents.length!==2||!f.parents.every(id=>publicAdults.has(id))||(!f.parents.every(id=>people[id].deceased)&&!f.parents.every(id=>allowed.has(id))))f.marriage={date:"",place:""};
  return {people,families,focus};
 }
 export async function parseFile(file){
